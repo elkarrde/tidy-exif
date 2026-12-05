@@ -10,7 +10,7 @@ to a release.
 > **Built 2026-12-05 (v0.2.0, unreleased)** as Tier 2 with the *two exes* option:
 > the right-click app (`cmd/tidy-exif-win`, installed as `tidy-exif.exe`) beside
 > the console `tidy-exif-cli.exe`, released as a self-installing
-> `tidy-exif-setup-<v>.exe` (no zip, no `.bat`), verbs on `.jpg`/`.jpeg` + folders + folder
+> `tidy-exif-setup-<v>.exe` (in the zip beside the CLI; no `.bat`), verbs on `.jpg`/`.jpeg` + folders + folder
 > background, Send To, and single-instance aggregation (`internal/winui.Gather`).
 > Right-click clean asks once and keeps no `.bak`. Menu label "Remove vendor
 > metadata (tidy-exif)"; shredded-picture icon. Works on Windows 10, 15+ file

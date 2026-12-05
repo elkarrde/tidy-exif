@@ -40,7 +40,8 @@ Layout is lapis-style (`cmd/` binary + `internal/` engine):
   - `config.go` — optional TOML config of replacement values (default: empty all)
   - `files.go` — directory walking, case-insensitive extension matching
 - `cmd/tidy-exif-win/` — the Windows right-click app, installed as `tidy-exif.exe`
-  (`-H=windowsgui`) and released as its own installer, `tidy-exif-setup-<v>.exe`:
+  (`-H=windowsgui`) and released as its own installer, `tidy-exif-setup-<v>.exe`, inside the Windows
+  zip beside the CLI, licence and README:
   a bare launch under a name with the word "setup" in it installs
   (`setup.IsSetupName`). The Windows CLI is `tidy-exif-cli.exe` (Linux keeps
   `tidy-exif`). The `.syso` also carries an asInvoker manifest — never let a

@@ -96,13 +96,13 @@ flashed a console of their own, so they're gone: the right-click app ships as
 `tidy-exif-setup-<v>.exe`, which installs itself when launched bare under a name
 containing the word "setup" (`setup.IsSetupName`; a renamed file still offers
 to install, as the app always did) and asks to update when already installed.
-Installed name is now `tidy-exif.exe` (an old `tidy-exifw.exe` is removed on
-install); the Windows CLI is `tidy-exif-cli.exe`, alone in the
-`windows-amd64.zip`. The `.syso` gained an RT_MANIFEST: asInvoker (so a
+The setup file ships inside the Windows zip, beside the CLI, licence and
+README (the owner's call, and winkit's release shape). Installed name is now
+`tidy-exif.exe` (an old `tidy-exifw.exe` is removed on install); the Windows
+CLI is `tidy-exif-cli.exe`. The `.syso` gained an RT_MANIFEST: asInvoker (so a
 "setup" name can never trigger elevation), Common Controls 6, per-monitor DPI.
 `wine-check.sh`: 27/27 under Wine 11, installing through the setup file.
-Needs a real-Windows look: setup flow, the new visual style, no console on
-uninstall.
+Owner, 2026-12-05: works on Windows 10; Windows 11 re-check next.
 
 Same day: the smoke test became `./wine-check.sh` (24 checks, all pass under
 Wine 11); the Windows texts say "vendor metadata" (menu: "Remove vendor

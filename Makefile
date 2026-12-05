@@ -18,8 +18,10 @@ build-arm64:
 	GOOS=linux GOARCH=arm64 go build -o tidy-exif-arm64 ./cmd/tidy-exif
 
 # Package binaries with LICENSE and README for distribution. Linux: tar.gz;
-# Windows: a zip with the CLI, and the right-click app as a setup .exe.
-# Named with the version from internal/tidy/tidy.go.
+# Windows: one zip holding the right-click app as tidy-exif-setup-<v>.exe
+# (double-click to install) and the CLI, so the licence and README travel
+# with the installer (winkit's release shape). Named with the version from
+# internal/tidy/tidy.go.
 dist: build build-windows build-arm64
 	rm -rf $(DISTDIR)
 	mkdir -p $(DISTDIR)/tidy-exif-$(VERSION)-linux-amd64
@@ -30,12 +32,12 @@ dist: build build-windows build-arm64
 	cp LICENSE README.md $(DISTDIR)/tidy-exif-$(VERSION)-linux-arm64/
 	tar -C $(DISTDIR) -czf $(DISTDIR)/tidy-exif-$(VERSION)-linux-arm64.tar.gz tidy-exif-$(VERSION)-linux-arm64
 	mkdir -p $(DISTDIR)/tidy-exif-$(VERSION)-windows-amd64
+	cp tidy-exif.exe $(DISTDIR)/tidy-exif-$(VERSION)-windows-amd64/tidy-exif-setup-$(VERSION).exe
 	cp tidy-exif-cli.exe LICENSE README.md $(DISTDIR)/tidy-exif-$(VERSION)-windows-amd64/
-	cd $(DISTDIR) && zip -qr tidy-exif-$(VERSION)-windows-amd64.zip tidy-exif-$(VERSION)-windows-amd64
-	cp tidy-exif.exe $(DISTDIR)/tidy-exif-setup-$(VERSION).exe
+	cd $(DISTDIR) && zip -qrX tidy-exif-$(VERSION)-windows-amd64.zip tidy-exif-$(VERSION)-windows-amd64
 	rm -rf $(DISTDIR)/tidy-exif-$(VERSION)-linux-amd64 $(DISTDIR)/tidy-exif-$(VERSION)-linux-arm64 $(DISTDIR)/tidy-exif-$(VERSION)-windows-amd64
 	@echo "Created:"
-	@ls -1 $(DISTDIR)/*.tar.gz $(DISTDIR)/*.zip $(DISTDIR)/*.exe
+	@ls -1 $(DISTDIR)/*.tar.gz $(DISTDIR)/*.zip
 
 clean:
 	rm -f tidy-exif tidy-exif.exe tidy-exif-cli.exe tidy-exifw.exe tidy-exif-arm64

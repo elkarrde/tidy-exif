@@ -76,23 +76,24 @@ behaviour.
 
 ## 5. Build and inspect the release files
 
-Four files: two Linux archives, the Windows CLI zip, and the self-installing
-Windows right-click app.
+Three archives: two Linux tarballs and one Windows zip, which holds the
+self-installing right-click app beside the CLI.
 
 ```sh
-GOPROXY=off make dist                             # lists the four files
-unzip -l dist/tidy-exif-X.Y.Z-windows-amd64.zip   # tidy-exif-cli.exe, LICENSE, README.md
+GOPROXY=off make dist                             # lists the three archives
+unzip -l dist/tidy-exif-X.Y.Z-windows-amd64.zip   # tidy-exif-setup-X.Y.Z.exe,
+                                                  # tidy-exif-cli.exe, LICENSE, README.md
 tar tzf dist/tidy-exif-X.Y.Z-linux-amd64.tar.gz
 tar tzf dist/tidy-exif-X.Y.Z-linux-arm64.tar.gz
 ./tidy-exif --version                             # X.Y.Z, new build/date
-S=dist/tidy-exif-setup-X.Y.Z.exe
-strings -el $S | grep -A1 '^FileVersion$'         # X.Y.Z.0
-go run cmd/tidy-exif-win/make_icon.go -check $S   # RT_ICON, RT_VERSION, RT_MANIFEST
+strings -el tidy-exif.exe | grep -A1 '^FileVersion$'   # X.Y.Z.0 (the setup exe's source)
+go run cmd/tidy-exif-win/make_icon.go -check tidy-exif.exe   # RT_ICON, RT_VERSION, RT_MANIFEST
 ```
 
 The setup file's name must keep the word `setup` (that is what makes a bare
 launch install); never rename it to plain `tidy-exif.exe` for the release.
-`make dist` builds the root-level `tidy-exif` the `--version` line runs. A wrong
+`make dist` builds the root-level `tidy-exif` and `tidy-exif.exe` these lines
+read; the zip's setup exe is a copy of that `tidy-exif.exe`. A wrong
 version anywhere means a step was skipped: fix it, don't publish.
 
 ## 6. Commit — GATE 1
@@ -113,9 +114,9 @@ Nothing has left the machine yet: a mistake here is fixed with
 
 Write them the way v0.1.4's were (`gh release view v0.1.4 --repo
 elkarrde/tidy-exif`): one opening line, a short bullet list of what changed
-for a *user*, then a closing **Downloads** line: on Windows, most people want
-`tidy-exif-setup-X.Y.Z.exe` (double-click; installs or updates); the
-`windows-amd64.zip` holds the command-line `tidy-exif-cli.exe`; the Linux
+for a *user*, then a closing **Downloads** line: on Windows, the
+`windows-amd64.zip` (extract, double-click `tidy-exif-setup-X.Y.Z.exe` to
+install or update; `tidy-exif-cli.exe` is the command line); the Linux
 archives hold the CLI. Say that each carries or names the MPL-2.0 licence. Say "vendor metadata", not "Adobe", in Windows-facing wording.
 Mention what is known untested (e.g. Windows 11), if anything.
 
@@ -130,9 +131,8 @@ gh release create vX.Y.Z --repo elkarrde/tidy-exif --title "tidy-exif vX.Y.Z" \
   --notes-file <notes.md in the scratchpad> \
   dist/tidy-exif-X.Y.Z-linux-amd64.tar.gz \
   dist/tidy-exif-X.Y.Z-linux-arm64.tar.gz \
-  dist/tidy-exif-X.Y.Z-windows-amd64.zip \
-  dist/tidy-exif-setup-X.Y.Z.exe
-gh release view vX.Y.Z --repo elkarrde/tidy-exif   # four assets attached
+  dist/tidy-exif-X.Y.Z-windows-amd64.zip
+gh release view vX.Y.Z --repo elkarrde/tidy-exif   # three assets attached
 ```
 
 Don't push to Codeberg (`origin`) unless the user asks.
@@ -143,10 +143,9 @@ Don't push to Codeberg (`origin`) unless the user asks.
 another repo and a public deploy):
 - `hugo.toml`: `version = "vX.Y.Z"`, then follow that repo's own
   `CLAUDE.md` / `DEPLOY.md` to build and deploy.
-- The site's download partial builds `tidy-exif-<v>-<id>-<arch>.<ext>`; the
-  setup file (`tidy-exif-setup-<v>.exe`) doesn't fit that pattern, so the
-  first release with it needs a new link on the site, and the Windows zip now
-  holds only the CLI.
+- From v0.2.0 the Windows zip holds the right-click app's installer
+  (`tidy-exif-setup-<v>.exe`) beside the CLI: the site's Windows text should
+  say "extract, then double-click the setup file".
 - If the release adds or changes user-visible features (e.g. the Windows
   right-click app), say the site's text may need a matching update.
 
@@ -155,5 +154,5 @@ Afterwards, check that one download link resolves:
 
 ## Report
 
-End with: the version, the release URL, the four asset names, what the site
+End with: the version, the release URL, the three asset names, what the site
 needs (or that it was done), and anything skipped or still untested.

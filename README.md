@@ -101,9 +101,11 @@ If no config file is provided, all targeted fields are emptied.
 ## Windows right-click menu
 
 On Windows, tidy-exif is mainly a right-click app: a windowless front end over
-the same engine. Download `tidy-exif-setup-<version>.exe` and double-click it;
-it asks, then installs itself per-user as `tidy-exif.exe` — no admin rights, no
-zip. Running a newer setup file later updates it in place.
+the same engine. Download `tidy-exif-<version>-windows-amd64.zip`, extract it,
+and double-click `tidy-exif-setup-<version>.exe`: it asks, then installs itself
+per-user as `tidy-exif.exe`, with no admin rights. Running a newer setup file
+later updates it in place. The zip also holds the command-line
+`tidy-exif-cli.exe`, the licence and this README.
 
 - **Right-click** a folder, a folder's empty space, or up to 15 `.jpg`/`.jpeg`
   files → *Remove vendor metadata (tidy-exif)*. On Windows 11 it is under
@@ -166,9 +168,9 @@ bundles the binary together with `LICENSE` and `README.md`:
 
 - `tidy-exif-<version>-linux-amd64.tar.gz`
 - `tidy-exif-<version>-linux-arm64.tar.gz`
-- `tidy-exif-<version>-windows-amd64.zip` — the CLI, `tidy-exif-cli.exe`
-- `tidy-exif-setup-<version>.exe` — the Windows right-click app, which installs
-  itself; its install message and `-version` name the licence and the source
+- `tidy-exif-<version>-windows-amd64.zip` — the right-click app as
+  `tidy-exif-setup-<version>.exe` (installs itself), and the CLI,
+  `tidy-exif-cli.exe`
 
 The version is read from `internal/tidy/tidy.go` (`Version`). Bundling `LICENSE` with the
 binary keeps the distribution MPL-2.0 compliant — recipients of the executable

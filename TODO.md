@@ -138,13 +138,15 @@ tag (0x0131), which the XMP-only cleaner left behind.
 - [x] `internal/winui` — message boxes, folder picker, `Gather` (one batch from Explorer's per-file launches)
 - [x] `cmd/tidy-exif-win` → `tidy-exif.exe` (`-H=windowsgui`): check, confirm once, clean, report; `-install` / `-uninstall`
 - [x] Self-installing `tidy-exif-setup-<v>.exe` (`setup.IsSetupName`), replacing the zip's `.bat` wrappers; Windows CLI renamed `tidy-exif-cli.exe`
+- [x] Release shape: one Windows zip with the setup exe, the CLI, `LICENSE`, `README.md`
 - [x] asInvoker / Common Controls 6 / per-monitor-DPI manifest in the `.syso`
 - [x] Wine smoke test (install, batching, clean, uninstall)
 - [x] Test on real Windows 10 Explorer *(owner, 2026-12-05: works)*
 - [x] Test 15+ file selections *(owner, Windows 10, 2026-12-05: works)*
 - [x] Test on Windows 11 *(owner, 2026-12-05: works; uninstall flashed a ping console)*
 - [x] Fix the uninstall console flash (`CREATE_NO_WINDOW` without `DETACHED_PROCESS`)
-- [ ] Re-check on real Windows: setup file installs and updates, no console on uninstall, new visual style
+- [x] Setup file on real Windows 10 *(owner, 2026-12-05: works)*
+- [ ] Re-check on Windows 11: setup file installs and updates, no console on uninstall, new visual style
 - [x] Icon → `.syso` (kmd-exif's `make_icon.go`; original shredded-picture pixel art)
 - [x] `wine-check.sh` (27 checks, installs through the setup file)
 - [x] Windows texts say "vendor metadata", not "Adobe"
