@@ -68,7 +68,7 @@ tidy-exif clean /dir=D:\Photos\Export /config=tidy-exif.toml
 
 ## Config file
 
-When `/config` is provided, tidy-exif reads replacement values from a TOML file. Any field not specified in the config will be emptied (default behaviour).
+When `/config` is provided, tidy-exif reads replacement values from a TOML file. Any field not specified in the config will be emptied (default behaviour). The file can have any name and live anywhere: tidy-exif never searches for one, and a relative path counts from the folder you run the command in. The Windows right-click app reads no config; it always empties.
 
 Example `tidy-exif.toml`:
 ```toml
