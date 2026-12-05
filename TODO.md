@@ -140,7 +140,8 @@ tag (0x0131), which the XMP-only cleaner left behind.
 - [x] `make build-windows` / `make dist` ship both exes + `install.bat` / `uninstall.bat` / `README.txt`
 - [x] Wine smoke test (install, batching, clean, uninstall)
 - [x] Test on real Windows 10 Explorer *(owner, 2026-12-05: works)*
-- [ ] Test 15+ file selections (Send To) and Windows 11
+- [x] Test 15+ file selections *(owner, Windows 10, 2026-12-05: works)*
+- [ ] Test on Windows 11
 - [x] Icon → `.syso` (kmd-exif's `make_icon.go`; original shredded-picture pixel art)
 - [x] `wine-check.sh` (24 checks)
 - [x] Windows texts say "vendor metadata", not "Adobe"

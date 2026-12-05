@@ -82,8 +82,8 @@ passed** (Wine 11): install writes the verbs/ARP entry/Send To; five
 simultaneous launches (4 files + 1 folder) → one confirmation, 4 of 6 files
 cleaned at unchanged length, ExifTool diff shows only the Adobe fields
 changed; "nothing to do" path; uninstall removes keys and the install dir.
-**Tested by the owner on Windows 10 (2026-12-05): works as expected.** Still
-untested: selections of 15+ files (Send To) and Windows 11.
+**Tested by the owner on Windows 10 (2026-12-05): works as expected,
+including selections of 15+ files.** Still untested: Windows 11.
 
 Same day: the smoke test became `./wine-check.sh` (24 checks, all pass under
 Wine 11); the Windows texts say "vendor metadata" (menu: "Remove vendor
