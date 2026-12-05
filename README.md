@@ -68,7 +68,7 @@ tidy-exif clean /dir=D:\Photos\Export /config=tidy-exif.toml
 
 ## Config file
 
-When `/config` is provided, tidy-exif reads replacement values from a TOML file. Any field not specified in the config will be emptied (default behaviour). The file can have any name and live anywhere: tidy-exif never searches for one, and a relative path counts from the folder you run the command in. The Windows right-click app reads no config; it always empties.
+When `/config` is provided, tidy-exif reads replacement values from a TOML file. Any field not specified in the config will be emptied (default behaviour). The file can have any name and live anywhere: the command line never searches for one, and a relative path counts from the folder you run the command in. (The Windows right-click app reads its own [settings file](#windows-right-click-menu) instead, `%APPDATA%\tidy-exif\tidy-exif.toml`; the command line ignores that one, so scripts keep doing what they did.)
 
 Example `tidy-exif.toml`:
 ```toml
@@ -111,11 +111,20 @@ later updates it in place. The zip also holds the command-line
   files → *Remove vendor metadata (tidy-exif)*. On Windows 11 it is under
   *Show more options*.
 - **Send to → tidy-exif (remove vendor metadata)** for larger selections.
-- A Start-menu entry (choose a folder) and a Settings → Apps entry to uninstall.
+- Start-menu entries: *tidy-exif* (choose a folder) and *tidy-exif settings*;
+  a Settings → Apps entry to uninstall.
 
 It lists the files that carry vendor metadata and asks once before writing;
-results and errors come back in a message box. It empties every target field
-and keeps no `.bak` (use the CLI's `/backup` or `/config` for that). Explorer
+results and errors come back in a message box. It empties every target field,
+unless your settings say otherwise, and keeps no `.bak` (use the CLI's
+`/backup` for that).
+
+**Settings** (from 0.3.0): `%APPDATA%\tidy-exif\tidy-exif.toml`, the same
+format as the [config file](#config-file). Start menu → *tidy-exif settings*
+creates it (every line commented out, so it changes nothing yet) and opens it
+in Notepad. With no file, every field is emptied. Replacement values are named
+in the confirmation box. A file with a syntax error or an unknown key stops
+the run before anything is written. Updates and uninstalling keep the file. Explorer
 starts one process per selected file; they gather into a single batch, so a
 15-file selection gives one question, not fifteen.
 

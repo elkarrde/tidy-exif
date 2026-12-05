@@ -4,7 +4,7 @@
 
 | Field | Value |
 |:--|:--|
-| Phase | v0.2.0 released (Windows right-click app) |
+| Phase | v0.2.0 released; v0.3.0 (right-click settings file) in progress on `main` |
 | Version | v0.2.0 — [GitHub release](https://github.com/elkarrde/tidy-exif/releases/tag/v0.2.0) |
 | Build | passing |
 | Tests | passing |
@@ -12,6 +12,20 @@
 | Blocker | none |
 
 ## Notes
+
+**v0.3.0 in progress (2026-12-05): settings for the right-click app.**
+`%APPDATA%\tidy-exif\tidy-exif.toml` (same format as `--config`), created on
+request from an inert template (`-settings`, Start menu → *tidy-exif
+settings*, opens Notepad). Used when present and named in the confirm box; a
+syntax error or unknown key stops before writing; kept by updates and
+uninstall. The CLI still reads only `--config`. Config loading moved to
+`internal/tidy` (unknown `[tables]` are now reported too). winkit gained the
+generic parts (`setup.App.Shortcuts`, `winui.OpenInNotepad`). The Wine check
+caught a real bug on the way: a replacement value counted as vendor metadata,
+so the file was offered for cleaning on every right-click; the app now asks
+`tidy.NeedsClean` (each field against its wanted value). `wine-check.sh`:
+39/39, twice. Still to do: real Windows, the site, the release. (The CLI's
+`check` still reports replaced values as Adobe metadata, as before.)
 
 **v0.2.0 released (2026-12-05).** The Windows right-click app ships in the
 Windows zip as `tidy-exif-setup-0.2.0.exe` (installs itself per-user), next to

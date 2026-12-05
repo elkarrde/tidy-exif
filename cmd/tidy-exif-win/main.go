@@ -16,6 +16,7 @@
 //	tidy-exif-setup-<v>.exe          install (or update) for this user
 //	tidy-exif.exe                    ask for a folder (offers to install first)
 //	tidy-exif.exe <file|folder>…     tidy these JPEGs / the JPEGs in these folders
+//	tidy-exif.exe -settings          edit %APPDATA%\tidy-exif\tidy-exif.toml
 //	tidy-exif.exe -install           install for this user, add the menus
 //	tidy-exif.exe -uninstall         remove all of it
 //
@@ -80,6 +81,15 @@ func main() {
 
 // tidyUp checks the batch, asks once, cleans, and reports.
 func tidyUp(paths []string) int {
+	// The settings first: a file that can't be trusted stops everything, so
+	// nothing is emptied that was meant to be replaced.
+	cfg, cfgPath, cfgFound, unknown, err := tidy.LoadUserConfig()
+	if err != nil || len(unknown) > 0 {
+		winui.ShowError(settingsErrorText(cfgPath, err, unknown))
+		return 1
+	}
+	s := settings{path: cfgPath, found: cfgFound, replacements: cfg.Replacements}
+
 	files, problems := tidy.Collect(paths)
 	var found []finding
 	for _, f := range files {
@@ -88,7 +98,7 @@ func tidyUp(paths []string) int {
 			problems = append(problems, fmt.Sprintf("%s: %v", filepath.Base(f), err))
 			continue
 		}
-		if report.HasAdobeData() {
+		if tidy.NeedsClean(report, cfg.Replacements) {
 			found = append(found, finding{path: f, what: tidy.Summary(report)})
 		}
 	}
@@ -101,22 +111,23 @@ func tidyUp(paths []string) int {
 		winui.Info(msg)
 		return 0
 	}
-	if !winui.Confirm(confirmText(found, len(files))) {
+	if !winui.Confirm(confirmText(found, len(files), s)) {
 		return 0
 	}
 	var cleaned int
 	for _, f := range found {
-		// Empty every target field (no config here) and keep no .bak: the
-		// edits are length-preserving and touch only the software-identifier fields, and the
-		// question above was the chance to say no.
+		// The settings' replacement values, every other target field emptied,
+		// and no .bak: the edits are length-preserving and touch only the
+		// software-identifier fields, and the question above was the chance
+		// to say no.
 		// Read again rather than keep every file in memory while the question
 		// is open; that also cleans what is on disk now.
 		data, report, err := tidy.Inspect(f.path)
-		if err == nil && !report.HasAdobeData() {
+		if err == nil && !tidy.NeedsClean(report, cfg.Replacements) {
 			continue // cleaned meanwhile (another batch)
 		}
 		if err == nil {
-			err = tidy.Clean(f.path, data, nil, false)
+			err = tidy.Clean(f.path, data, cfg.Replacements, false)
 		}
 		if err != nil {
 			problems = append(problems, fmt.Sprintf("%s: %v", filepath.Base(f.path), err))
@@ -164,6 +175,8 @@ func runFlag(flag string) int {
 		return doUninstall(false)
 	case "uninstall-quiet":
 		return doUninstall(true)
+	case "settings":
+		return openSettings()
 	case "version":
 		winui.Info("tidy-exif " + tidy.Version + "\n\nFree software (MPL-2.0): https://github.com/elkarrde/tidy-exif")
 		return 0
@@ -180,12 +193,31 @@ const help = `tidy-exif — remove vendor metadata (editing-software signatures)
 
   tidy-exif.exe                  choose a folder to tidy
   tidy-exif.exe <files|folders>  tidy these JPEGs
+  tidy-exif.exe -settings        edit the replacement values (tidy-exif.toml)
   tidy-exif.exe -install         install for this user (menus, Start, Send To)
   tidy-exif.exe -uninstall       remove it again
   tidy-exif.exe -version         show the version
 
+Settings live in %APPDATA%\tidy-exif\tidy-exif.toml (no file: every field
+is emptied). The command line reads only the file its --config names.
+
 For the command line (check, clean, --dry-run, --backup, --config) use
 tidy-exif-cli.exe, from the tidy-exif-<version>-windows-amd64.zip download.`
+
+// openSettings creates the settings file from the template if it is missing
+// (every line commented out, so that alone changes nothing) and opens it in
+// Notepad. The file is the user's: updates and uninstalling leave it alone.
+func openSettings() int {
+	path, err := tidy.EnsureUserConfig()
+	if err == nil {
+		err = winui.OpenInNotepad(path)
+	}
+	if err != nil {
+		winui.ShowError(err.Error())
+		return 1
+	}
+	return 0
+}
 
 // doInstall copies the app into place first, then points every registration
 // at that copy rather than at the download the user is about to delete.
@@ -207,6 +239,8 @@ On Windows 11 the entry is under "Show more options".
 
 Installed to:
 %s
+
+Replacement values instead of empty fields: Start menu > tidy-exif settings.
 
 To remove it: Settings > Apps > Installed apps > tidy-exif.
 
@@ -234,7 +268,13 @@ func doUninstall(quiet bool) int {
 			winui.ShowError(errors.New(strings.Join(failures, "\n")).Error())
 		}
 	} else if !quiet {
-		winui.Info("tidy-exif has been removed.")
+		msg := "tidy-exif has been removed."
+		if p, err := tidy.UserConfigPath(); err == nil {
+			if _, err := os.Stat(p); err == nil {
+				msg += "\n\nYour settings file was kept, for a later install:\n" + p
+			}
+		}
+		winui.Info(msg)
 	}
 	if err := setup.RemoveSelf(); err != nil && !quiet {
 		winui.ShowError(err.Error())

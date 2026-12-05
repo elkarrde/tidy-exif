@@ -70,6 +70,9 @@ var (
 func appShortcutName() string       { return AppName + ".lnk" }
 func uninstallShortcutName() string { return "Uninstall " + AppName + ".lnk" }
 
+// settingsShortcutName opens the per-user settings file (-settings).
+func settingsShortcutName() string { return AppName + " settings.lnk" }
+
 // sendToShortcutName is the Send To entry: the one way to hand the app more
 // than 15 files at once (Explorer hides a context-menu verb past 15), and all
 // of them in one launch.

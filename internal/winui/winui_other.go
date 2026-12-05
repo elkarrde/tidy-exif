@@ -22,6 +22,9 @@ func PickFolder() (string, error) {
 	return "", errors.New("the folder picker is Windows-only; use the tidy-exif command")
 }
 
+// OpenInNotepad is Windows-only.
+func OpenInNotepad(string) error { return errors.New("Notepad is Windows-only") }
+
 // ShowError prints to stderr off Windows.
 func ShowError(msg string) { fmt.Fprintln(os.Stderr, msg) }
 

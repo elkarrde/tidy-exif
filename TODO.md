@@ -148,9 +148,24 @@ tag (0x0131), which the XMP-only cleaner left behind.
 - [x] Setup file on real Windows 10 *(owner, 2026-12-05: works)*
 - [x] Setup file on Windows 11 *(owner, 2026-12-05: works)*
 - [x] Icon → `.syso` (kmd-exif's `make_icon.go`; original shredded-picture pixel art)
-- [x] `wine-check.sh` (27 checks, installs through the setup file)
+- [x] `wine-check.sh` (39 checks from 0.3.0, installs through the setup file)
 - [x] Windows texts say "vendor metadata", not "Adobe"
 - [x] Release v0.2.0 (tag, `make dist`, `gh release create`) *(2026-12-05)*
+
+---
+
+## Phase 12 — Right-click settings *(v0.3.0, in progress)*
+
+- [x] `internal/tidy/config.go`: `LoadConfig` (shared), `UserConfigPath`, `EnsureUserConfig`, inert template
+- [x] Right-click app: uses the settings file, names it in the confirm box, stops on errors / unknown keys
+- [x] `-settings` + Start-menu *tidy-exif settings* (Notepad); uninstall keeps the file and says where
+- [x] CLI unchanged: `--config` only
+- [x] winkit: `setup.App.Shortcuts`, `winui.OpenInNotepad`, settings convention
+- [x] `tidy.NeedsClean`: a replacement already in place isn't offered for cleaning again (found by the Wine check)
+- [x] `wine-check.sh` with the settings checks: 39/39, twice
+- [ ] Real Windows: settings shortcut, Notepad, a replacement value written
+- [ ] Site: the Config section mentions the settings file
+- [ ] Release v0.3.0
 
 ---
 

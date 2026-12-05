@@ -80,6 +80,9 @@ say "the setup file installs"
 APPDATA_DIR="$(USERDIR)"
 SENDTO="$APPDATA_DIR/Roaming/Microsoft/Windows/SendTo"
 INST="$APPDATA_DIR/Local/Programs/tidy-exif"
+CFG="$APPDATA_DIR/Roaming/tidy-exif/tidy-exif.toml"
+STARTMENU="$APPDATA_DIR/Roaming/Microsoft/Windows/Start Menu/Programs/tidy-exif"
+rm -rf "$(dirname "$CFG")" # settings from an earlier run would change every result
 mkdir -p "$SENDTO" && : >"$SENDTO/tidy-exif (remove Adobe metadata).lnk" # an earlier build's entry
 mkdir -p "$INST" && : >"$INST/tidy-exifw.exe"                           # an earlier build's exe
 "$WINE" "$SETUP" &
@@ -98,6 +101,7 @@ check "Settings → Apps entry, version $VERSION" bash -c "'$WINE' reg query '$A
 check "installed as %LOCALAPPDATA%\\Programs\\tidy-exif\\tidy-exif.exe" test -f "$INST/tidy-exif.exe"
 check "earlier tidy-exifw.exe removed" test ! -e "$INST/tidy-exifw.exe"
 check "Send To entry" test -f "$SENDTO/tidy-exif (remove vendor metadata).lnk"
+check "Start-menu entries: app, settings, uninstall" bash -c "test -f '$STARTMENU/tidy-exif.lnk' && test -f '$STARTMENU/tidy-exif settings.lnk' && test -f '$STARTMENU/Uninstall tidy-exif.lnk'"
 check "earlier Send To entry removed" test ! -e "$SENDTO/tidy-exif (remove Adobe metadata).lnk"
 
 say "the setup file again → an update question"
@@ -140,6 +144,36 @@ say "nothing to do"
 check "an already clean folder is reported" wait_box
 press Return; wait
 
+say "settings (%APPDATA%\\tidy-exif\\tidy-exif.toml)"
+"$WINE" "$INST/tidy-exif.exe" -settings &
+for _ in $(seq 40); do [ -f "$CFG" ] && pgrep -f 'notepad.exe' >/dev/null && break; sleep 0.25; done
+check "-settings creates the file and opens Notepad" bash -c "test -f '$CFG' && pgrep -f notepad.exe >/dev/null"
+check "the new file sets nothing (every line commented out)" bash -c "! grep -q '^[A-Za-z]' '$CFG'"
+pkill -f 'notepad.exe'; wait
+printf '[replacements]\r\nCreatorTool = "darkroom"\r\n' >"$CFG"
+cp "$WORK/original.jpg" "$D/repl.jpg"
+"$WINE" "$INST/tidy-exif.exe" "$(winpath "$D/repl.jpg")" &
+wait_box; press Return # Yes
+check "result reported" wait_box
+press Return; wait
+check "the settings' CreatorTool is written" test "$(exiftool -s3 -XMP-xmp:CreatorTool "$D/repl.jpg")" = darkroom
+check "…and the other fields emptied" test -z "$(exiftool -s3 -XMP-xmpMM:DocumentID -XMP-xmpMM:InstanceID "$D/repl.jpg" | tr -d '[:space:]')"
+"$WINE" "$INST/tidy-exif.exe" "$(winpath "$D/repl.jpg")" &
+wait_box; press Return; sleep 2 # one box: "nothing to do". A question would be
+# answered Yes by Return and then bring a second box (the result).
+check "right-clicked again: nothing to do (the replacement isn't vendor metadata)" test "$(boxes)" -eq 0
+while [ "$(boxes)" -ge 1 ]; do press Return; done; wait
+check "…and the file is left alone" test "$(exiftool -s3 -XMP-xmp:CreatorTool "$D/repl.jpg")" = darkroom
+check "…length preserved" test "$(stat -c %s "$WORK/original.jpg")" -eq "$(stat -c %s "$D/repl.jpg")"
+printf '[replacements]\r\nCreatorTol = "typo"\r\n' >"$CFG"
+cp "$WORK/original.jpg" "$D/bad.jpg"
+"$WINE" "$INST/tidy-exif.exe" "$(winpath "$D/bad.jpg")" &
+check "a misspelt key is reported" wait_box
+press Return; wait
+check "…and nothing is written" cmp -s "$WORK/original.jpg" "$D/bad.jpg"
+rm -f "$D/repl.jpg" "$D/bad.jpg"
+printf '[replacements]\r\n' >"$CFG"
+
 say "-uninstall"
 "$WINE" "$INST/tidy-exif.exe" -uninstall &
 wait_box && press Return; wait
@@ -148,6 +182,7 @@ check "verbs removed" bash -c "! '$WINE' reg query '$CLASSES\\SystemFileAssociat
 check "Settings → Apps entry removed" bash -c "! '$WINE' reg query '$ARP' >/dev/null 2>&1"
 check "Send To entry removed" test ! -e "$SENDTO/tidy-exif (remove vendor metadata).lnk"
 check "install folder removed" test ! -d "$INST"
+check "settings file kept" test -f "$CFG"
 
 printf '\n%d passed, %d failed\n' "$PASS" "$FAIL"
 [ "$FAIL" -eq 0 ]

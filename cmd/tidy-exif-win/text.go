@@ -12,6 +12,8 @@ import (
 	"fmt"
 	"path/filepath"
 	"strings"
+
+	"github.com/elkarrde/tidy-exif/internal/tidy"
 )
 
 // finding is a JPEG that carries vendor metadata, and what wrote it.
@@ -30,8 +32,16 @@ func plural(n int, one, many string) string {
 	return fmt.Sprintf("%d %s", n, many)
 }
 
+// settings is what the settings file (tidy.UserConfigPath) said: found is
+// false when there is none, and every field is then emptied.
+type settings struct {
+	path         string
+	found        bool
+	replacements map[string]string
+}
+
 // confirmText asks before writing: which files, and what will happen.
-func confirmText(found []finding, total int) string {
+func confirmText(found []finding, total int, s settings) string {
 	var b strings.Builder
 	if len(found) == total {
 		fmt.Fprintf(&b, "Remove the vendor metadata from %s?\n\n", plural(total, "JPEG", "JPEGs"))
@@ -45,9 +55,35 @@ func confirmText(found []finding, total int) string {
 		}
 		fmt.Fprintf(&b, "  %s — %s\n", filepath.Base(f.path), short(f.what, 40))
 	}
-	b.WriteString("\nThe editing-software names, edit history and document IDs are emptied in place; " +
-		"the picture and all other metadata stay as they are. No backup copy is made.")
+	var set []string
+	for _, f := range tidy.Fields {
+		if v := s.replacements[f]; v != "" {
+			set = append(set, fmt.Sprintf("  %s = %q", f, short(v, 40)))
+		}
+	}
+	if len(set) == 0 {
+		b.WriteString("\nThe editing-software names, edit history and document IDs are emptied in place; " +
+			"the picture and all other metadata stay as they are. No backup copy is made.")
+	} else {
+		b.WriteString("\nReplacement values from your settings (" + s.path + "):\n" + strings.Join(set, "\n") +
+			"\nEvery other editing-software name, edit history and document ID is emptied in place; " +
+			"the picture and all other metadata stay as they are. No backup copy is made.")
+	}
 	return b.String()
+}
+
+// settingsErrorText stops a run whose settings file can't be trusted: better
+// nothing written than fields emptied that were meant to be replaced.
+func settingsErrorText(path string, err error, unknown []string) string {
+	var why string
+	if err != nil {
+		why = err.Error()
+	} else {
+		why = "Unknown settings: " + strings.Join(unknown, ", ") +
+			"\nField names go under [replacements], spelt as in the template."
+	}
+	return "Nothing was changed: the settings file has a problem.\n\n" + path + "\n\n" + why +
+		"\n\nFix it from the Start menu (tidy-exif settings), or delete the file to empty every field again."
 }
 
 // nothingText reports a batch with nothing to clean.

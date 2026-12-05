@@ -175,6 +175,8 @@ func writeShortcuts(exe string) error {
 	shortcuts := []shortcut{
 		{path: filepath.Join(dir, appShortcutName()), target: exe,
 			description: "Remove vendor metadata from the JPEGs in a folder", icon: exe},
+		{path: filepath.Join(dir, settingsShortcutName()), target: exe, args: "-settings",
+			description: "Replacement values instead of empty fields (tidy-exif.toml)", icon: exe},
 		{path: filepath.Join(dir, uninstallShortcutName()), target: exe, args: "-uninstall",
 			description: "Remove " + AppName + " from this computer", icon: exe},
 	}
