@@ -29,7 +29,7 @@ the settings shortcut and Notepad, default emptying, a replacement written and
 not re-offered, a typo stopping the run, uninstall keeping the file, and the
 CLI; all work. Before tagging: gofmt, vet (host + Windows) and tests clean;
 the right-click app unchanged since the tested zip. CLI build 5, 2026-12-06.
-The site's Config section follows the release. (The CLI's
+The site's Config section was updated the same day (tidy-exif-web bece1ae). (The CLI's
 `check` still reports replaced values as Adobe metadata, as before.)
 
 **v0.2.0 released (2026-12-05).** The Windows right-click app ships in the

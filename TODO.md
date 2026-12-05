@@ -164,7 +164,7 @@ tag (0x0131), which the XMP-only cleaner left behind.
 - [x] `tidy.NeedsClean`: a replacement already in place isn't offered for cleaning again (found by the Wine check)
 - [x] `wine-check.sh` with the settings checks: 39/39, twice
 - [x] Real Windows: update over 0.2.0, settings shortcut + Notepad, default emptying, a replacement value written (and not re-offered), a typo stops the run, uninstall keeps the file; CLI *(owner, 2026-12-05: all work)*
-- [ ] Site: the Config section mentions the settings file
+- [x] Site: the Config section mentions the settings file *(tidy-exif-web bece1ae, 2026-12-06)*
 - [x] Release v0.3.0 (tag, `make dist`, `gh release create`) *(2026-12-06)*
 
 ---
