@@ -20,7 +20,7 @@ import (
 )
 
 // Version is the single source of truth for both commands (and `make dist`).
-const Version = "0.2.0"
+const Version = "0.3.0"
 
 // Extensions are the file types tidy-exif works on (lowercase, with the dot).
 var Extensions = []string{".jpg", ".jpeg"}
