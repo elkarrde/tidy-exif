@@ -131,11 +131,28 @@ tag (0x0131), which the XMP-only cleaner left behind.
 
 ---
 
+## Phase 11 — Windows right-click app *(v0.2.0, 2026-12-05)*
+
+- [x] `internal/tidy` — shared per-file work + `Version`; CLI uses it
+- [x] `internal/setup` + `internal/shellmenu` copied from kmd-exif (per-user install, HKCU verbs on `.jpg`/`.jpeg`, folders, folder background; Send To)
+- [x] `internal/winui` — message boxes, folder picker, `Gather` (one batch from Explorer's per-file launches)
+- [x] `cmd/tidy-exif-win` → `tidy-exifw.exe` (`-H=windowsgui`): check, confirm once, clean, report; `-install` / `-uninstall`
+- [x] `make build-windows` / `make dist` ship both exes + `install.bat` / `uninstall.bat` / `README.txt`
+- [x] Wine smoke test (install, batching, clean, uninstall)
+- [x] Test on real Windows 10 Explorer *(owner, 2026-12-05: works)*
+- [ ] Test 15+ file selections (Send To) and Windows 11
+- [x] Icon → `.syso` (kmd-exif's `make_icon.go`; original shredded-picture pixel art)
+- [x] `wine-check.sh` (24 checks)
+- [x] Windows texts say "vendor metadata", not "Adobe"
+- [ ] Release v0.2.0 (tag, `make dist`, `gh release create`)
+
+---
+
 ## Open decisions (resolved)
 
 - Extensions: `jpg,jpeg` only (no TIFF)
 - Default action: empty all fields (zero-length string)
-- Backup: opt-in via `/backup` flag, not default
+- Backup: opt-in via `/backup` flag, not default (the right-click app makes none; it asks before writing)
 - Config: TOML, optional; no config = empty everything
 - Flag style: both `/` and `--` accepted
 - In-place modification: yes, with optional backup

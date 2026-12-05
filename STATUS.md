@@ -1,10 +1,10 @@
 # Status
 
-*Last updated: 2026-09-21*
+*Last updated: 2026-12-05*
 
 | Field | Value |
 |:--|:--|
-| Phase | released (v0.1.4, on GitHub) |
+| Phase | v0.2.0 in progress on `main` (Windows right-click app); v0.1.4 released |
 | Version | v0.1.4 — [GitHub release](https://github.com/elkarrde/tidy-exif/releases/tag/v0.1.4) |
 | Build | passing |
 | Tests | passing |
@@ -68,3 +68,28 @@ dependency stays on Codeberg for now), and `exifscalpel` was bumped v0.1.0 → v
 smoke test (20 files, 6 cleaned, byte-lengths preserved, all decode) are green. The
 three `make dist` archives are attached to the GitHub release, and the site links
 to them.
+
+**Windows right-click app, unreleased (2026-12-05) — version bumped to 0.2.0.**
+New `cmd/tidy-exif-win` → `tidy-exifw.exe` (`-H=windowsgui`) beside the
+unchanged console `tidy-exif.exe`; `make dist`'s Windows zip now carries both
+plus `install.bat`/`uninstall.bat` and `README.txt`. `internal/setup` and
+`internal/shellmenu` are copied from kmd-exif (themselves from contextexif);
+`internal/winui` gathers Explorer's per-file launches into one batch; the
+shared per-file code moved to `internal/tidy`, which also holds `Version` now
+(the Makefile reads it there). Adds `golang.org/x/sys` v0.30.0.
+`go test ./...`, `go vet` (Linux and `GOOS=windows`) green. **Wine smoke test
+passed** (Wine 11): install writes the verbs/ARP entry/Send To; five
+simultaneous launches (4 files + 1 folder) → one confirmation, 4 of 6 files
+cleaned at unchanged length, ExifTool diff shows only the Adobe fields
+changed; "nothing to do" path; uninstall removes keys and the install dir.
+**Tested by the owner on Windows 10 (2026-12-05): works as expected.** Still
+untested: selections of 15+ files (Send To) and Windows 11.
+
+Same day: the smoke test became `./wine-check.sh` (24 checks, all pass under
+Wine 11); the Windows texts say "vendor metadata" (menu: "Remove vendor
+metadata (tidy-exif)"; install/uninstall also remove the old "(remove Adobe
+metadata)" Send To entry); icon added — an original pixel-art "picture through a
+shredder" in the BeOS R5 style, drawn by `docs/icon/make-icons.py` (16 px by
+hand, 32 px in code, 48/256 nearest-neighbour blow-ups) and embedded with version
+info via `cmd/tidy-exif-win/make_icon.go` from kmd-exif. (A BeOS Recycle Bin
+icon was used briefly and dropped: Be's artwork, not ours to license.)

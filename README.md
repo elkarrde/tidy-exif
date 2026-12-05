@@ -98,6 +98,24 @@ If no config file is provided, all targeted fields are emptied.
 | `xmpMM:OriginalDocumentID` | Original document GUID |
 | EXIF `Software` (IFD0 0x0131) | Writing application — cleaned only when it is an Adobe signature |
 
+## Windows right-click menu
+
+The Windows zip also carries `tidy-exifw.exe`, a windowless front end over the
+same engine (like `pythonw.exe` beside `python.exe`). Run `install.bat` (or open
+`tidy-exifw.exe` and answer Yes) to install it per-user — no admin rights:
+
+- **Right-click** a folder, a folder's empty space, or up to 15 `.jpg`/`.jpeg`
+  files → *Remove vendor metadata (tidy-exif)*. On Windows 11 it is under
+  *Show more options*.
+- **Send to → tidy-exif (remove vendor metadata)** for larger selections.
+- A Start-menu entry (choose a folder) and a Settings → Apps entry to uninstall.
+
+It lists the files that carry vendor metadata and asks once before writing;
+results and errors come back in a message box. It empties every target field
+and keeps no `.bak` (use the CLI's `/backup` or `/config` for that). Explorer
+starts one process per selected file; they gather into a single batch, so a
+15-file selection gives one question, not fifteen.
+
 ## Building
 
 Requires Go 1.16+. The CLI lives in `./cmd/tidy-exif` (the engine is in
@@ -110,7 +128,12 @@ go build -o tidy-exif ./cmd/tidy-exif
 Cross-compile for Windows from Linux/macOS:
 ```
 GOOS=windows GOARCH=amd64 go build -o tidy-exif.exe ./cmd/tidy-exif
+GOOS=windows GOARCH=amd64 go build -ldflags -H=windowsgui -o tidy-exifw.exe ./cmd/tidy-exif-win
 ```
+
+`./wine-check.sh` runs the Windows app under Wine (install, batching, cleaning,
+uninstall). The icon is regenerated with `python3 docs/icon/make-icons.py && go
+run cmd/tidy-exif-win/make_icon.go`.
 
 Cross-compile for 64-bit ARM Linux (e.g. Pine64, Raspberry Pi):
 ```
@@ -133,9 +156,10 @@ binary together with `LICENSE` and `README.md`:
 
 - `tidy-exif-<version>-linux-amd64.tar.gz`
 - `tidy-exif-<version>-linux-arm64.tar.gz`
-- `tidy-exif-<version>-windows-amd64.zip`
+- `tidy-exif-<version>-windows-amd64.zip` — both exes, `install.bat` /
+  `uninstall.bat`, and a Notepad-friendly `README.txt` / `LICENSE.txt`
 
-The version is read from `cmd/tidy-exif/main.go`. Bundling `LICENSE` with the
+The version is read from `internal/tidy/tidy.go` (`Version`). Bundling `LICENSE` with the
 binary keeps the distribution MPL-2.0 compliant — recipients of the executable
 also receive the license and a pointer to the source. (`make dist` requires the
 `zip` CLI for the Windows archive.)

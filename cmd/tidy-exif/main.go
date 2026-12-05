@@ -9,10 +9,12 @@ import (
 	"os"
 	"runtime"
 	"strings"
+
+	"github.com/elkarrde/tidy-exif/internal/tidy"
 )
 
 const (
-	version   = "0.1.4"
+	version   = tidy.Version
 	build     = "3"
 	buildDate = "2026-09-21"
 )

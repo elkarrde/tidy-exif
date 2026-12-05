@@ -12,6 +12,7 @@ import (
 	"strings"
 
 	"github.com/elkarrde/tidy-exif/internal/meta"
+	"github.com/elkarrde/tidy-exif/internal/tidy"
 )
 
 func runClean(args []string) {
@@ -72,29 +73,7 @@ func runClean(args []string) {
 			continue
 		}
 
-		if *backup {
-			if err := copyFile(path, path+".bak"); err != nil {
-				fmt.Fprintf(os.Stderr, "  %-30s error (backup failed): %v\n", name, err)
-				errors++
-				continue
-			}
-		}
-
-		info, err := os.Stat(path)
-		if err != nil {
-			fmt.Fprintf(os.Stderr, "  %-30s error: %v\n", name, err)
-			errors++
-			continue
-		}
-
-		_, result, err := meta.CleanJPEG(data, cfg.Replacements)
-		if err != nil {
-			fmt.Fprintf(os.Stderr, "  %-30s error: %v\n", name, err)
-			errors++
-			continue
-		}
-
-		if err := os.WriteFile(path, result, info.Mode()); err != nil {
+		if err := tidy.Clean(path, data, cfg.Replacements, *backup); err != nil {
 			fmt.Fprintf(os.Stderr, "  %-30s error: %v\n", name, err)
 			errors++
 			continue
@@ -167,17 +146,4 @@ func printDryRun(name string, report *meta.FileReport, replacements map[string]s
 		}
 		fmt.Printf("    %-22s %q → %s\n", c.field+":", truncate(c.from, 48), to)
 	}
-}
-
-// copyFile copies src to dst, preserving the source file's permissions.
-func copyFile(src, dst string) error {
-	data, err := os.ReadFile(src)
-	if err != nil {
-		return err
-	}
-	info, err := os.Stat(src)
-	if err != nil {
-		return err
-	}
-	return os.WriteFile(dst, data, info.Mode())
 }
