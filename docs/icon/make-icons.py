@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: MPL-2.0
 #
-# Draws tidy-exif's icon and renders the PNG sizes tidy-exifw.exe embeds
+# Draws tidy-exif's icon and renders the PNG sizes tidy-exif.exe embeds
 # (cmd/tidy-exif-win/make_icon.go reads docs/icon/icon*.png):
 #
 #   python3 docs/icon/make-icons.py      (needs Pillow)

@@ -28,7 +28,7 @@ func TestVerbKeys(t *testing.T) {
 	if last := keys[len(keys)-1]; !strings.Contains(last.path, `Directory\Background`) || last.placeholder != "%V" {
 		t.Errorf("background key %+v", last)
 	}
-	if got := commandValue(`C:\A B\tidy-exifw.exe`, "%1"); got != `"C:\A B\tidy-exifw.exe" "%1"` {
+	if got := commandValue(`C:\A B\tidy-exif.exe`, "%1"); got != `"C:\A B\tidy-exif.exe" "%1"` {
 		t.Errorf("command %q", got)
 	}
 }

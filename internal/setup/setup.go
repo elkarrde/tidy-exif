@@ -17,7 +17,9 @@ package setup
 
 import (
 	"errors"
+	"regexp"
 	"strconv"
+	"strings"
 )
 
 // The app's identity: the name Settings → Apps shows, the Start-menu folder,
@@ -25,9 +27,33 @@ import (
 const (
 	AppName   = "tidy-exif"
 	Publisher = "iso3200.net" // as contextexif and kmd-exif
-	ExeName   = "tidy-exifw.exe"
+	ExeName   = "tidy-exif.exe"
 	URL       = "https://iso3200.org/tidy-exif/"
 )
+
+// legacyExeNames are installed file names earlier builds used; Install removes
+// them, so an upgrade leaves one exe behind, not two.
+var legacyExeNames = []string{"tidy-exifw.exe"}
+
+// setupWord finds "setup" as a word of its own in a file name: bounded by the
+// start or end, or by - _ . space or "(" — so "tidy-exif-setup", "tidy-exif-
+// setup-0.2.0", "tidy-exif-0.2.0-setup" and a browser's "tidy-exif-setup (1)"
+// all match, and "tidy-exifsetup" or "setupper" don't.
+var setupWord = regexp.MustCompile(`(^|[-_. ])setup($|[-_. (])`)
+
+// IsSetupName reports whether an executable's own file name marks it as the
+// installer (tidy-exif-setup-0.2.0.exe): run bare, it installs rather than
+// asking for a folder. The installed copy is always ExeName, so it is never one.
+// A damaged name only loses the shortcut: the app run bare still offers to
+// install when it isn't installed.
+func IsSetupName(path string) bool {
+	base := path
+	if i := strings.LastIndexAny(base, `\/`); i >= 0 { // either separator, any OS
+		base = base[i+1:]
+	}
+	base = strings.TrimSuffix(strings.ToLower(base), ".exe")
+	return setupWord.MatchString(base)
+}
 
 // uninstallRoot is the per-user "Add or remove programs" list, below HKCU.
 const uninstallRoot = `Software\Microsoft\Windows\CurrentVersion\Uninstall`

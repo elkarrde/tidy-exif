@@ -100,9 +100,10 @@ If no config file is provided, all targeted fields are emptied.
 
 ## Windows right-click menu
 
-The Windows zip also carries `tidy-exifw.exe`, a windowless front end over the
-same engine (like `pythonw.exe` beside `python.exe`). Run `install.bat` (or open
-`tidy-exifw.exe` and answer Yes) to install it per-user — no admin rights:
+On Windows, tidy-exif is mainly a right-click app: a windowless front end over
+the same engine. Download `tidy-exif-setup-<version>.exe` and double-click it;
+it asks, then installs itself per-user as `tidy-exif.exe` — no admin rights, no
+zip. Running a newer setup file later updates it in place.
 
 - **Right-click** a folder, a folder's empty space, or up to 15 `.jpg`/`.jpeg`
   files → *Remove vendor metadata (tidy-exif)*. On Windows 11 it is under
@@ -116,6 +117,15 @@ and keeps no `.bak` (use the CLI's `/backup` or `/config` for that). Explorer
 starts one process per selected file; they gather into a single batch, so a
 15-file selection gives one question, not fifteen.
 
+The command-line tool for Windows is `tidy-exif-cli.exe`, in
+`tidy-exif-<version>-windows-amd64.zip`; it isn't installed, so run it from
+wherever you unzip it (or put it on your `PATH`).
+
+The setup file is the same program as the installed app: a bare launch under a
+name containing the word `setup` installs, any other name runs the app (which,
+when not yet installed, offers to install too — so a renamed setup file still
+works). The installed copy is always `tidy-exif.exe`.
+
 ## Building
 
 Requires Go 1.16+. The CLI lives in `./cmd/tidy-exif` (the engine is in
@@ -127,12 +137,12 @@ go build -o tidy-exif ./cmd/tidy-exif
 
 Cross-compile for Windows from Linux/macOS:
 ```
-GOOS=windows GOARCH=amd64 go build -o tidy-exif.exe ./cmd/tidy-exif
-GOOS=windows GOARCH=amd64 go build -ldflags -H=windowsgui -o tidy-exifw.exe ./cmd/tidy-exif-win
+GOOS=windows GOARCH=amd64 go build -o tidy-exif-cli.exe ./cmd/tidy-exif
+GOOS=windows GOARCH=amd64 go build -ldflags -H=windowsgui -o tidy-exif.exe ./cmd/tidy-exif-win
 ```
 
-`./wine-check.sh` runs the Windows app under Wine (install, batching, cleaning,
-uninstall). The icon is regenerated with `python3 docs/icon/make-icons.py && go
+`./wine-check.sh` runs the Windows app under Wine (setup, update, batching,
+cleaning, uninstall). The icon is regenerated with `python3 docs/icon/make-icons.py && go
 run cmd/tidy-exif-win/make_icon.go`.
 
 Cross-compile for 64-bit ARM Linux (e.g. Pine64, Raspberry Pi):
@@ -151,13 +161,14 @@ A `Makefile` with `build` / `build-windows` / `build-arm64` targets is provided.
 make dist
 ```
 
-builds both binaries and packages release archives in `dist/`, each bundling the
-binary together with `LICENSE` and `README.md`:
+builds every binary and packages the release files in `dist/`; each archive
+bundles the binary together with `LICENSE` and `README.md`:
 
 - `tidy-exif-<version>-linux-amd64.tar.gz`
 - `tidy-exif-<version>-linux-arm64.tar.gz`
-- `tidy-exif-<version>-windows-amd64.zip` — both exes, `install.bat` /
-  `uninstall.bat`, and a Notepad-friendly `README.txt` / `LICENSE.txt`
+- `tidy-exif-<version>-windows-amd64.zip` — the CLI, `tidy-exif-cli.exe`
+- `tidy-exif-setup-<version>.exe` — the Windows right-click app, which installs
+  itself; its install message and `-version` name the licence and the source
 
 The version is read from `internal/tidy/tidy.go` (`Version`). Bundling `LICENSE` with the
 binary keeps the distribution MPL-2.0 compliant — recipients of the executable

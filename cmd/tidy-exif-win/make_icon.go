@@ -7,13 +7,13 @@
 //go:build ignore
 
 // make_icon.go generates cmd/tidy-exif-win/icon_windows_amd64.syso — the Windows resource
-// object that gives tidy-exifw.exe its icon and its Properties → Details tab.
+// object that gives tidy-exif.exe (the right-click app) its icon and manifest and its Properties → Details tab.
 // Copied from kmd-exif's generator (itself from contextexif's). It is not part of any build (the
 // ignore tag); run it by hand from the repo root after the artwork
 // (docs/icon/make-icons.py) or the version changes:
 //
 //	go run cmd/tidy-exif-win/make_icon.go
-//	go run cmd/tidy-exif-win/make_icon.go -check tidy-exifw.exe
+//	go run cmd/tidy-exif-win/make_icon.go -check tidy-exif.exe
 //
 // It picks up every PNG matching docs/icon/icon*.png and orders them by size, so
 // adding a size is dropping the file in and re-running — there is no list to
@@ -37,6 +37,7 @@
 //     the *lowest-numbered* group as the file's icon,
 //     which is what `<exe>,0` in the registry names
 //   - RT_VERSION 1       — company, description, version, copyright
+//   - RT_MANIFEST 1      — asInvoker, Common Controls 6, per-monitor DPI (see manifest)
 //
 // Only windows/amd64 is emitted, which is the only Windows build this project
 // ships (see the Makefile).
@@ -68,8 +69,8 @@ const (
 	productName     = "tidy-exif"
 	fileDescription = "tidy-exif — remove vendor metadata from JPEGs"
 	legalCopyright  = "iso3200.net · MPL-2.0"
-	internalName    = "tidy-exifw"
-	exeFileName     = "tidy-exifw.exe"
+	internalName    = "tidy-exif"
+	exeFileName     = "tidy-exif.exe"
 )
 
 // Windows resource type IDs and the language every resource here is filed
@@ -79,6 +80,7 @@ const (
 	rtIcon      = 3
 	rtGroupIcon = 14
 	rtVersion   = 16
+	rtManifest  = 24
 	langEnUS    = 0x0409
 )
 
@@ -131,6 +133,7 @@ func main() {
 	res = append(res,
 		resource{typ: rtGroupIcon, id: 1, data: groupIcon(images, 1)},
 		resource{typ: rtVersion, id: 1, data: versionInfo(version)},
+		resource{typ: rtManifest, id: 1, data: []byte(manifest)},
 	)
 
 	obj, err := buildCOFF(res)
@@ -160,6 +163,47 @@ func fatal(err error) {
 	fmt.Fprintln(os.Stderr, "make_icon:", err)
 	os.Exit(1)
 }
+
+// manifest is the application manifest (RT_MANIFEST 1, the one the loader
+// reads for an .exe). Three things, in order of importance:
+//
+//   - requestedExecutionLevel asInvoker: never elevate. The installer runs as
+//     tidy-exif-setup-<v>.exe, and Windows' "installer detection" may silently
+//     elevate an unmanifested program whose name contains "setup" (32-bit only
+//     today, but the cost of being wrong is installing into an administrator's
+//     profile instead of the user's). Declaring asInvoker turns it off.
+//   - Common Controls 6: message boxes and the folder dialog in the current
+//     visual style rather than the Windows 2000 one.
+//   - Per-monitor DPI awareness: crisp text on scaled displays (the app draws
+//     nothing itself, so the system dialogs handle the scaling).
+const manifest = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<assembly xmlns="urn:schemas-microsoft-com:asm.v1" manifestVersion="1.0">
+  <assemblyIdentity type="win32" name="tidy-exif" version="1.0.0.0" processorArchitecture="amd64"/>
+  <trustInfo xmlns="urn:schemas-microsoft-com:asm.v3">
+    <security>
+      <requestedPrivileges>
+        <requestedExecutionLevel level="asInvoker" uiAccess="false"/>
+      </requestedPrivileges>
+    </security>
+  </trustInfo>
+  <compatibility xmlns="urn:schemas-microsoft-com:compatibility.v1">
+    <application>
+      <supportedOS Id="{8e0f7a12-bfb3-4fe8-b9a5-48fd50a15a9a}"/>
+    </application>
+  </compatibility>
+  <application xmlns="urn:schemas-microsoft-com:asm.v3">
+    <windowsSettings>
+      <dpiAware xmlns="http://schemas.microsoft.com/SMI/2005/WindowsSettings">true/pm</dpiAware>
+      <dpiAwareness xmlns="http://schemas.microsoft.com/SMI/2016/WindowsSettings">PerMonitorV2, PerMonitor</dpiAwareness>
+    </windowsSettings>
+  </application>
+  <dependency>
+    <dependentAssembly>
+      <assemblyIdentity type="win32" name="Microsoft.Windows.Common-Controls" version="6.0.0.0" processorArchitecture="*" publicKeyToken="6595b64144ccf1df" language="*"/>
+    </dependentAssembly>
+  </dependency>
+</assembly>
+`
 
 // readVersion pulls the version out of tidy.go rather than taking a flag, for
 // the same reason the Makefile and wine-check.sh do: there is one source of truth
@@ -633,7 +677,7 @@ func checkExe(path string) error {
 		return err
 	}
 
-	names := map[uint32]string{rtIcon: "RT_ICON", rtGroupIcon: "RT_GROUP_ICON", rtVersion: "RT_VERSION"}
+	names := map[uint32]string{rtIcon: "RT_ICON", rtGroupIcon: "RT_GROUP_ICON", rtVersion: "RT_VERSION", rtManifest: "RT_MANIFEST"}
 	if len(rsrc) < 16 {
 		return fmt.Errorf("%s: resource section is empty", path)
 	}

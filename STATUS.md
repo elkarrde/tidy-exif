@@ -88,8 +88,21 @@ and uninstall work, but uninstall flashed a "Pinging 127.0.0.1" console: the
 self-delete step started cmd.exe with `CREATE_NO_WINDOW | DETACHED_PROCESS`, and
 Windows ignores the former with the latter, so ping got a visible console. Fixed
 (`CREATE_NO_WINDOW` only); needs a re-check on real Windows — Wine can't show
-console windows. The same bug is in contextexif and kmd-exif. The brief console
-of `install.bat` / `uninstall.bat` themselves is inherent to `.bat` files.
+console windows. The same bug was in contextexif and kmd-exif; fixed and pushed
+in all three.
+
+**The setup file replaces the zip + `.bat` (2026-12-05).** The `.bat` wrappers
+flashed a console of their own, so they're gone: the right-click app ships as
+`tidy-exif-setup-<v>.exe`, which installs itself when launched bare under a name
+containing the word "setup" (`setup.IsSetupName`; a renamed file still offers
+to install, as the app always did) and asks to update when already installed.
+Installed name is now `tidy-exif.exe` (an old `tidy-exifw.exe` is removed on
+install); the Windows CLI is `tidy-exif-cli.exe`, alone in the
+`windows-amd64.zip`. The `.syso` gained an RT_MANIFEST: asInvoker (so a
+"setup" name can never trigger elevation), Common Controls 6, per-monitor DPI.
+`wine-check.sh`: 27/27 under Wine 11, installing through the setup file.
+Needs a real-Windows look: setup flow, the new visual style, no console on
+uninstall.
 
 Same day: the smoke test became `./wine-check.sh` (24 checks, all pass under
 Wine 11); the Windows texts say "vendor metadata" (menu: "Remove vendor

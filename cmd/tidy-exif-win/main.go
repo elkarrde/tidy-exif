@@ -4,15 +4,20 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
-// Command tidy-exif-win is tidy-exif's Windows right-click app, shipped as
-// tidy-exifw.exe beside the console tidy-exif.exe (as pythonw.exe beside
-// python.exe): the same engine, no console window, results in message boxes.
-// Build it with -H=windowsgui (make build-windows).
+// Command tidy-exif-win is tidy-exif's Windows right-click app, installed as
+// tidy-exif.exe; the console CLI is tidy-exif-cli.exe. Same engine, no console
+// window, results in message boxes. Build it with -H=windowsgui
+// (make build-windows).
 //
-//	tidy-exifw.exe                    ask for a folder (offers -install first)
-//	tidy-exifw.exe <file|folder>…     tidy these JPEGs / the JPEGs in these folders
-//	tidy-exifw.exe -install           install for this user, add the menus
-//	tidy-exifw.exe -uninstall         remove all of it
+// It is also its own installer: released as tidy-exif-setup-<v>.exe, a bare
+// launch under a name with "setup" in it installs (setup.IsSetupName) and the
+// installed copy is always tidy-exif.exe.
+//
+//	tidy-exif-setup-<v>.exe          install (or update) for this user
+//	tidy-exif.exe                    ask for a folder (offers to install first)
+//	tidy-exif.exe <file|folder>…     tidy these JPEGs / the JPEGs in these folders
+//	tidy-exif.exe -install           install for this user, add the menus
+//	tidy-exif.exe -uninstall         remove all of it
 //
 // Explorer starts it once per selected file; the launches gather into one
 // batch (winui.Gather), which is checked, confirmed once, then cleaned.
@@ -46,6 +51,10 @@ func main() {
 	}
 
 	if len(paths) == 0 {
+		// The setup file: install, or update an existing install.
+		if self, err := os.Executable(); err == nil && setup.IsSetupName(self) {
+			os.Exit(runSetup())
+		}
 		// A bare double-click on an exe that isn't installed: offer to install,
 		// since the right-click entries are most of the point.
 		if !shellmenu.Registered() && winui.Confirm(installOffer) {
@@ -124,7 +133,24 @@ func tidyUp(paths []string) int {
 	return 0
 }
 
-const installOffer = `Install tidy-exif for this user?
+// runSetup is the setup file's whole job: ask, then install. Already
+// installed, the same install updates it in place.
+func runSetup() int {
+	q := installOffer
+	if shellmenu.Registered() {
+		q = updateOffer
+	}
+	if !winui.Confirm(q) {
+		return 0
+	}
+	return doInstall()
+}
+
+const updateOffer = `tidy-exif is already installed for this user.
+
+Install version ` + tidy.Version + ` over it? The right-click menu, Start-menu and Send To entries stay as they are.`
+
+const installOffer = `Install tidy-exif ` + tidy.Version + ` for this user?
 
 It adds "` + shellmenu.Label + `" to the right-click menu of JPEG files and of folders, a Start-menu entry and a Send To entry.
 
@@ -139,7 +165,7 @@ func runFlag(flag string) int {
 	case "uninstall-quiet":
 		return doUninstall(true)
 	case "version":
-		winui.Info("tidy-exif " + tidy.Version)
+		winui.Info("tidy-exif " + tidy.Version + "\n\nFree software (MPL-2.0): https://github.com/elkarrde/tidy-exif")
 		return 0
 	default:
 		winui.Info(help)
@@ -152,13 +178,14 @@ func runFlag(flag string) int {
 
 const help = `tidy-exif — remove vendor metadata (editing-software signatures) from JPEGs
 
-  tidy-exifw.exe                  choose a folder to tidy
-  tidy-exifw.exe <files|folders>  tidy these JPEGs
-  tidy-exifw.exe -install         install for this user (menus, Start, Send To)
-  tidy-exifw.exe -uninstall       remove it again
-  tidy-exifw.exe -version         show the version
+  tidy-exif.exe                  choose a folder to tidy
+  tidy-exif.exe <files|folders>  tidy these JPEGs
+  tidy-exif.exe -install         install for this user (menus, Start, Send To)
+  tidy-exif.exe -uninstall       remove it again
+  tidy-exif.exe -version         show the version
 
-For the command line (check, clean, --dry-run, --backup, --config) use tidy-exif.exe.`
+For the command line (check, clean, --dry-run, --backup, --config) use
+tidy-exif-cli.exe, from the tidy-exif-<version>-windows-amd64.zip download.`
 
 // doInstall copies the app into place first, then points every registration
 // at that copy rather than at the download the user is about to delete.
@@ -181,7 +208,11 @@ On Windows 11 the entry is under "Show more options".
 Installed to:
 %s
 
-To remove it: Settings > Apps > Installed apps > tidy-exif.`, tidy.Version, shellmenu.Label, filepath.Dir(exe)))
+To remove it: Settings > Apps > Installed apps > tidy-exif.
+
+tidy-exif is free software (MPL-2.0); source and licence:
+`+setup.URL+`
+https://github.com/elkarrde/tidy-exif`, tidy.Version, shellmenu.Label, filepath.Dir(exe)))
 	return 0
 }
 

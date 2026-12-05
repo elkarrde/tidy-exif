@@ -1,9 +1,10 @@
 #!/usr/bin/env bash
 # SPDX-License-Identifier: MPL-2.0
 #
-# wine-check.sh — run the Windows right-click app (tidy-exifw.exe) under Wine
-# and check what go test can't: -install writes the verbs, the uninstall entry
-# and the Send To shortcut; simultaneous launches (Explorer starts one per
+# wine-check.sh — run the Windows right-click app under Wine, the way it ships
+# (tidy-exif-setup-<v>.exe, installing itself as tidy-exif.exe), and check what
+# go test can't: the manifest loads; the setup file asks and installs (verbs,
+# uninstall entry, Send To) and, run again, offers an update; simultaneous launches (Explorer starts one per
 # selected file) gather into one batch with one question; the batch is cleaned
 # (judged by the CLI and ExifTool on the host); "nothing to do" is reported;
 # -uninstall removes everything. It proves the keys are right, not that
@@ -61,7 +62,9 @@ USERDIR() { ls -d "$WINEPREFIX"/drive_c/users/*/AppData 2>/dev/null | grep -v '/
 
 say "Wine: $WINE ($("$WINE" --version))"
 mkdir -p "$WORK"
-GOPROXY=off GOOS=windows GOARCH=amd64 go build -C "$REPO" -ldflags "-H=windowsgui" -o "$WORK/tidy-exifw.exe" ./cmd/tidy-exif-win || die "build failed"
+VERSION="$(sed -n 's/^const Version = "\(.*\)"$/\1/p' "$REPO/internal/tidy/tidy.go")"
+SETUP="$WORK/tidy-exif-setup-$VERSION.exe"
+GOPROXY=off GOOS=windows GOARCH=amd64 go build -C "$REPO" -ldflags "-H=windowsgui" -o "$SETUP" ./cmd/tidy-exif-win || die "build failed"
 GOPROXY=off go build -C "$REPO" -o "$WORK/tidy-exif" ./cmd/tidy-exif || die "CLI build failed"
 if [ ! -f "$WINEPREFIX/system.reg" ]; then
 	echo "creating the Wine prefix (once)…"
@@ -70,28 +73,37 @@ fi
 "$WINESERVER" -k >/dev/null 2>&1; sleep 1
 
 say "the exe"
-check "icon + version resources embedded" bash -c "cd '$REPO' && go run cmd/tidy-exif-win/make_icon.go -check '$WORK/tidy-exifw.exe' | grep -q 'RT_GROUP_ICON'"
+RES="$(cd "$REPO" && go run cmd/tidy-exif-win/make_icon.go -check "$SETUP")"
+check "icon, version and manifest resources embedded" bash -c "grep -q RT_GROUP_ICON <<<'$RES' && grep -q RT_MANIFEST <<<'$RES'"
 
-say "-install"
+say "the setup file installs"
 APPDATA_DIR="$(USERDIR)"
 SENDTO="$APPDATA_DIR/Roaming/Microsoft/Windows/SendTo"
+INST="$APPDATA_DIR/Local/Programs/tidy-exif"
 mkdir -p "$SENDTO" && : >"$SENDTO/tidy-exif (remove Adobe metadata).lnk" # an earlier build's entry
-"$WINE" "$WORK/tidy-exifw.exe" -install &
+mkdir -p "$INST" && : >"$INST/tidy-exifw.exe"                           # an earlier build's exe
+"$WINE" "$SETUP" &
+check "a bare launch of the setup file asks to install (the manifest loads)" wait_box
+press Return # Yes
 check "install reports in a message box" wait_box
 press Return; wait
 CLASSES='HKCU\Software\Classes'
 for k in 'SystemFileAssociations\.jpg' 'SystemFileAssociations\.jpeg' 'Directory'; do
-	check "verb on $k → installed exe, %1" bash -c "'$WINE' reg query '$CLASSES\\$k\\shell\\tidy-exif\\command' 2>/dev/null | grep -q 'Programs\\\\tidy-exif\\\\tidy-exifw.exe\" \"%1\"'"
+	check "verb on $k → installed exe, %1" bash -c "'$WINE' reg query '$CLASSES\\$k\\shell\\tidy-exif\\command' 2>/dev/null | grep -q 'Programs\\\\tidy-exif\\\\tidy-exif.exe\" \"%1\"'"
 done
 check "verb on the folder background uses %V" bash -c "'$WINE' reg query '$CLASSES\\Directory\\Background\\shell\\tidy-exif\\command' 2>/dev/null | grep -q '\"%V\"'"
 check "menu label" bash -c "'$WINE' reg query '$CLASSES\\SystemFileAssociations\\.jpg\\shell\\tidy-exif' /ve 2>/dev/null | grep -q 'Remove vendor metadata (tidy-exif)'"
 ARP='HKCU\Software\Microsoft\Windows\CurrentVersion\Uninstall\tidy-exif'
-VERSION="$(sed -n 's/^const Version = "\(.*\)"$/\1/p' "$REPO/internal/tidy/tidy.go")"
 check "Settings → Apps entry, version $VERSION" bash -c "'$WINE' reg query '$ARP' 2>/dev/null | grep -q 'DisplayVersion.*$VERSION'"
-INST="$APPDATA_DIR/Local/Programs/tidy-exif"
-check "copied to %LOCALAPPDATA%\\Programs\\tidy-exif" test -f "$INST/tidy-exifw.exe"
+check "installed as %LOCALAPPDATA%\\Programs\\tidy-exif\\tidy-exif.exe" test -f "$INST/tidy-exif.exe"
+check "earlier tidy-exifw.exe removed" test ! -e "$INST/tidy-exifw.exe"
 check "Send To entry" test -f "$SENDTO/tidy-exif (remove vendor metadata).lnk"
 check "earlier Send To entry removed" test ! -e "$SENDTO/tidy-exif (remove Adobe metadata).lnk"
+
+say "the setup file again → an update question"
+"$WINE" "$SETUP" &
+wait_box; press n; wait
+check "answering No leaves the install as it was" test -f "$INST/tidy-exif.exe"
 
 say "five simultaneous launches (4 files + 1 folder) → one batch"
 D="$WORK/photos"
@@ -100,8 +112,8 @@ for f in "${JPEGS[@]}"; do cp "$REPO/testdata/$f" "$D/"; done
 for f in "${SUBJPEGS[@]}"; do cp "$REPO/testdata/$f" "$D/sub/"; done
 cp "$D/${JPEGS[0]}" "$WORK/original.jpg"
 before=$(( $(adobe_count "$D") + $(adobe_count "$D/sub") ))
-for f in "${JPEGS[@]}"; do "$WINE" "$INST/tidy-exifw.exe" "$(winpath "$D/$f")" & done
-"$WINE" "$INST/tidy-exifw.exe" "$(winpath "$D/sub")" &
+for f in "${JPEGS[@]}"; do "$WINE" "$INST/tidy-exif.exe" "$(winpath "$D/$f")" & done
+"$WINE" "$INST/tidy-exif.exe" "$(winpath "$D/sub")" &
 wait_box; sleep 2
 check "exactly one question (got $(boxes))" test "$(boxes)" -eq 1
 press Return # Yes is the default button
@@ -118,18 +130,18 @@ check "ExifTool: only the target fields changed" test -z "$diffs"
 
 say "No → nothing written"
 cp "$WORK/original.jpg" "$D/again.jpg"
-"$WINE" "$INST/tidy-exifw.exe" "$(winpath "$D/again.jpg")" &
+"$WINE" "$INST/tidy-exif.exe" "$(winpath "$D/again.jpg")" &
 wait_box; press n; wait
 check "answering No leaves the file alone" cmp -s "$WORK/original.jpg" "$D/again.jpg"
 rm -f "$D/again.jpg"
 
 say "nothing to do"
-"$WINE" "$INST/tidy-exifw.exe" "$(winpath "$D")" &
+"$WINE" "$INST/tidy-exif.exe" "$(winpath "$D")" &
 check "an already clean folder is reported" wait_box
 press Return; wait
 
 say "-uninstall"
-"$WINE" "$INST/tidy-exifw.exe" -uninstall &
+"$WINE" "$INST/tidy-exif.exe" -uninstall &
 wait_box && press Return; wait
 sleep 6; "$WINESERVER" -w # RemoveSelf deletes the folder after a short wait
 check "verbs removed" bash -c "! '$WINE' reg query '$CLASSES\\SystemFileAssociations\\.jpg\\shell\\tidy-exif' >/dev/null 2>&1 && ! '$WINE' reg query '$CLASSES\\Directory\\Background\\shell\\tidy-exif' >/dev/null 2>&1"

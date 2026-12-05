@@ -76,6 +76,10 @@ func Install(version string) (string, error) {
 	if err := copyExe(src, exe); err != nil {
 		return "", err
 	}
+	for _, n := range legacyExeNames { // best effort: a running old copy stays
+		_ = os.Remove(filepath.Join(dir, n))
+		_ = os.Remove(filepath.Join(dir, n+".old"))
+	}
 	if err := writeUninstallEntry(exe, dir, version); err != nil {
 		return "", err
 	}
