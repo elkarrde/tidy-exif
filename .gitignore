@@ -29,8 +29,9 @@ go.work
 # SublimeText
 *.sublime-workspace
 
-# Claude
-.claude
+# Claude: local settings stay private; project skills are versioned
+.claude/*
+!.claude/skills/
 
 # Test data
 testdata/*
