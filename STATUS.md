@@ -24,7 +24,10 @@ generic parts (`setup.App.Shortcuts`, `winui.OpenInNotepad`). The Wine check
 caught a real bug on the way: a replacement value counted as vendor metadata,
 so the file was offered for cleaning on every right-click; the app now asks
 `tidy.NeedsClean` (each field against its wanted value). `wine-check.sh`:
-39/39, twice. Still to do: real Windows, the site, the release. (The CLI's
+39/39, twice. Owner-tested on real Windows (2026-12-05): update over 0.2.0,
+the settings shortcut and Notepad, default emptying, a replacement written and
+not re-offered, a typo stopping the run, uninstall keeping the file, and the
+CLI; all work. Still to do: the site, the release. (The CLI's
 `check` still reports replaced values as Adobe metadata, as before.)
 
 **v0.2.0 released (2026-12-05).** The Windows right-click app ships in the
