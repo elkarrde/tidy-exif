@@ -1,19 +1,19 @@
 # Status
 
-*Last updated: 2026-12-05*
+*Last updated: 2026-12-06*
 
 | Field | Value |
 |:--|:--|
-| Phase | v0.2.0 released; v0.3.0 (right-click settings file) in progress on `main` |
-| Version | v0.2.0 — [GitHub release](https://github.com/elkarrde/tidy-exif/releases/tag/v0.2.0) |
+| Phase | v0.3.0 released (right-click settings file) |
+| Version | v0.3.0 — [GitHub release](https://github.com/elkarrde/tidy-exif/releases/tag/v0.3.0) |
 | Build | passing |
 | Tests | passing |
-| Deployed | released 2026-12-05 — [v0.2.0 on GitHub](https://github.com/elkarrde/tidy-exif/releases/tag/v0.2.0) with all three archives attached; the site is live at <https://iso3200.org/tidy-exif/> |
+| Deployed | released 2026-12-06 — [v0.3.0 on GitHub](https://github.com/elkarrde/tidy-exif/releases/tag/v0.3.0) with all three archives attached; the site is live at <https://iso3200.org/tidy-exif/> |
 | Blocker | none |
 
 ## Notes
 
-**v0.3.0 in progress (2026-12-05): settings for the right-click app.**
+**v0.3.0 released (2026-12-06): settings for the right-click app.**
 `%APPDATA%\tidy-exif\tidy-exif.toml` (same format as `--config`), created on
 request from an inert template (`-settings`, Start menu → *tidy-exif
 settings*, opens Notepad). Used when present and named in the confirm box; a
@@ -27,7 +27,9 @@ so the file was offered for cleaning on every right-click; the app now asks
 39/39, twice. Owner-tested on real Windows (2026-12-05): update over 0.2.0,
 the settings shortcut and Notepad, default emptying, a replacement written and
 not re-offered, a typo stopping the run, uninstall keeping the file, and the
-CLI; all work. Still to do: the site, the release. (The CLI's
+CLI; all work. Before tagging: gofmt, vet (host + Windows) and tests clean;
+the right-click app unchanged since the tested zip. CLI build 5, 2026-12-06.
+The site's Config section follows the release. (The CLI's
 `check` still reports replaced values as Adobe metadata, as before.)
 
 **v0.2.0 released (2026-12-05).** The Windows right-click app ships in the

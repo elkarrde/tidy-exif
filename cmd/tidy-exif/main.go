@@ -15,8 +15,8 @@ import (
 
 const (
 	version   = tidy.Version
-	build     = "4"
-	buildDate = "2026-12-05"
+	build     = "5"
+	buildDate = "2026-12-06"
 )
 
 func main() {

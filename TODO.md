@@ -154,7 +154,7 @@ tag (0x0131), which the XMP-only cleaner left behind.
 
 ---
 
-## Phase 12 — Right-click settings *(v0.3.0, in progress)*
+## Phase 12 — Right-click settings *(v0.3.0, 2026-12-06)*
 
 - [x] `internal/tidy/config.go`: `LoadConfig` (shared), `UserConfigPath`, `EnsureUserConfig`, inert template
 - [x] Right-click app: uses the settings file, names it in the confirm box, stops on errors / unknown keys
@@ -165,7 +165,7 @@ tag (0x0131), which the XMP-only cleaner left behind.
 - [x] `wine-check.sh` with the settings checks: 39/39, twice
 - [x] Real Windows: update over 0.2.0, settings shortcut + Notepad, default emptying, a replacement value written (and not re-offered), a typo stops the run, uninstall keeps the file; CLI *(owner, 2026-12-05: all work)*
 - [ ] Site: the Config section mentions the settings file
-- [ ] Release v0.3.0
+- [x] Release v0.3.0 (tag, `make dist`, `gh release create`) *(2026-12-06)*
 
 ---
 
