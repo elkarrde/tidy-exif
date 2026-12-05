@@ -150,7 +150,7 @@ tag (0x0131), which the XMP-only cleaner left behind.
 - [x] Icon → `.syso` (kmd-exif's `make_icon.go`; original shredded-picture pixel art)
 - [x] `wine-check.sh` (27 checks, installs through the setup file)
 - [x] Windows texts say "vendor metadata", not "Adobe"
-- [ ] Release v0.2.0 (tag, `make dist`, `gh release create`)
+- [x] Release v0.2.0 (tag, `make dist`, `gh release create`) *(2026-12-05)*
 
 ---
 

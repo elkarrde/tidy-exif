@@ -4,14 +4,20 @@
 
 | Field | Value |
 |:--|:--|
-| Phase | v0.2.0 in progress on `main` (Windows right-click app); v0.1.4 released |
-| Version | v0.1.4 — [GitHub release](https://github.com/elkarrde/tidy-exif/releases/tag/v0.1.4) |
+| Phase | v0.2.0 released (Windows right-click app) |
+| Version | v0.2.0 — [GitHub release](https://github.com/elkarrde/tidy-exif/releases/tag/v0.2.0) |
 | Build | passing |
 | Tests | passing |
-| Deployed | released 2026-06-20 — [v0.1.3 on Codeberg](https://codeberg.org/elkarrde/tidy-exif/releases/tag/v0.1.3) with all three archives attached; the site is live at <https://iso3200.org/tidy-exif/> |
+| Deployed | released 2026-12-05 — [v0.2.0 on GitHub](https://github.com/elkarrde/tidy-exif/releases/tag/v0.2.0) with all three archives attached; the site is live at <https://iso3200.org/tidy-exif/> |
 | Blocker | none |
 
 ## Notes
+
+**v0.2.0 released (2026-12-05).** The Windows right-click app ships in the
+Windows zip as `tidy-exif-setup-0.2.0.exe` (installs itself per-user), next to
+`tidy-exif-cli.exe`, `LICENSE` and `README.md`. Before tagging: gofmt, vet (host
++ Windows) and tests clean; `wine-check.sh` 27/27; owner-tested on Windows 10
+(incl. 15+ files) and Windows 11. CLI build 4, 2026-12-05.
 
 The `check` and `clean` commands are implemented; `go build`, the Windows
 cross-compile, `go test`, and `go vet` all pass. Real-JPEG smoke test **done**
