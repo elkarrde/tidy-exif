@@ -41,7 +41,72 @@ and optionally gate behind Shift+right-click (`Extended` value). Repeat for `.jp
 3. **Multi-select.** Static verbs launch the exe once *per selected file* (50 files
    → 50 processes/toasts). Single-process multi-file handling needs a real COM
    `IContextMenu`/`IExplorerCommand` extension. Pragmatic dodge: use the folder verb
-   for batch; keep the file verb for one-offs.
+   for batch; keep the file verb for one-offs. **Confirmed on real Windows
+   2026-09-24** — see "Multi-select findings" below.
+
+### Decision: one dual-use exe (console CLI + right-click GUI)  *(2026-09-24)*
+
+Decided to build it (not scheduled yet). A PE binary is *either* console or GUI
+subsystem, never both, so the options were:
+
+- **Console exe + launch-context detection** *(chosen)* — the CLI stays exactly as
+  it is (stdout, pipes, exit codes, the prompt waits). The registry verb passes an
+  explicit flag (e.g. `clean --shell "%1"`); a double-click is detected with
+  `GetConsoleProcessList` (we are the only process on our console). In both cases
+  hide the console immediately (`ShowWindow(GetConsoleWindow(), SW_HIDE)`) and
+  report via MessageBox; a bare double-click offers `-install` like contextexif.
+  Cost: a split-second console flash, since Windows creates the console before any
+  of our code runs. Side fix: `waitIfWindows` then pauses only when we own the
+  console — today it also pauses inside `cmd`.
+- **GUI exe + `AttachConsole(ATTACH_PARENT_PROCESS)`** — rejected: `cmd` returns
+  the prompt immediately and output lands after it; a poor CLI.
+- **Two exes from one source** *(judged a good option too, 2026-09-24)* — like
+  `python.exe`/`pythonw.exe`: `tidy-exif.exe` (console) plus `tidy-exifw.exe`
+  (`-H=windowsgui`) for the registry verbs and Send to. No flash at all, no
+  launch-context guessing; costs one extra Makefile line and a second file in the
+  zip. Pick between this and the single exe when the work is scheduled.
+
+Work items: positional file paths for `check`/`clean` (today `--dir` only);
+`-install`/`-uninstall` ported from contextexif's `internal/setup` +
+`internal/shellmenu` (per-user copy under `%LOCALAPPDATA%\Programs`, HKCU verbs
+for `.jpg`/`.jpeg`, folder verb, Settings → Apps entry — ideally straight into the
+shared cascade package below); Windows-only MessageBox reporting; decide whether
+the right-click clean defaults to `--backup`. Adds `golang.org/x/sys/windows`
+(pure Go, already used by contextexif) for the registry.
+
+### Multi-select findings  *(tested on Windows with contextexif, 2026-09-24)*
+
+contextexif registers its verb with `MultiSelectModel = Document`, and its
+`docs/DESIGN.md` claims that makes Explorer invoke the exe **once with all
+selected paths**. Real Windows says otherwise:
+
+- **≤ 15 files selected → one process per file** (one "Select exactly one JPEG."
+  dialog per file). `Document` does *not* batch the paths into one argv.
+- **≥ 16 files → the verb is not shown at all.**
+- **Launch order depends on where in the selection you right-clicked**, not on
+  the selection's own order — so nothing may rely on argv order across launches.
+- Still to record: whether a `.jpg` + `.jpeg` mix splits, and whether
+  `MultiSelectModel = Player` keeps the verb visible past 15 (expected: yes, but
+  still one process per file).
+
+So a static registry verb can never hand tidy-exif the whole selection in one
+process. Ways to still get one clean run with one summary, all pure Go:
+
+1. **Single-instance aggregation** — the first process becomes the collector
+   (named mutex + named pipe); later processes send their path and exit; the
+   collector waits until ~300 ms pass with no new path, then cleans the batch and
+   shows one MessageBox. Works with the normal right-click verb.
+2. **"Send to" shortcut** — a shortcut in `shell:sendto` receives the whole
+   selection in one argv, with no 15-item limit (only the ~32K command-line cap).
+   The installer just drops a `.lnk`. Lives under "Send to", not top-level.
+   **Judged a valid, elegant fit (2026-09-24)** — it sidesteps per-file launches,
+   the 15-item cap and the ordering issue in one move, with no aggregation code.
+   Likely the primary batch path, with the right-click verb for one-offs.
+3. **Folder verb** — right-click a folder to clean everything in it; the reliable
+   batch path regardless.
+
+(contextexif's `docs/DESIGN.md` §"Context menu / invocation rules" was corrected
+to match on 2026-09-24; its single-file behavior itself is unaffected.)
 
 ### Distribution reality
 
@@ -163,6 +228,56 @@ tools already live in separate repos, keep separate exes.
 - **Installer:** separate per-tool installers each need the shared rules above; a
   combined "EXIF tools" installer is possible later but not required.
 - Final menu label and item names are still open (`EXIF…` is a placeholder).
+
+---
+
+## Browser version (WASM) — clean in the browser, no upload  *(decided, not scheduled; 2026-09-24)*
+
+**Goal:** a page on the site (e.g. `iso3200.org/tidy-exif/app/`) where someone
+drag-drops JPEGs and they are checked/cleaned **in the browser** — the file never
+reaches our server. Reaches Mac/Linux/Windows users with no install.
+
+### Feasibility (probed 2026-09-24)
+
+The engine compiles to `GOOS=js GOARCH=wasm` **unchanged**: a ~20-line
+`syscall/js` wrapper around `meta.CleanJPEG` built with the standard toolchain
+(`-ldflags="-s -w"`) is **2.9 MB raw / 0.82 MB gzipped** — fine if lazy-loaded on
+first drop. TinyGo might shrink it; untried.
+
+### Design notes
+
+- **Header-only processing** (same finding as contextexif's `docs/WEB.md`):
+  everything tidy-exif edits lives before `SOS`, and every edit is
+  length-preserving. So slice the first ~128 KB, clean that in WASM, and assemble
+  the output as `new Blob([cleanedHeader, file.slice(headerLen)])` — a 24 MB scan
+  is never read into memory. To verify: that `CleanJPEG` tolerates a buffer
+  truncated after the header; may need a small `HeaderLen`-style helper.
+- **Saving:** Chromium's File System Access API can overwrite the original in
+  place (like the CLI); Firefox/Safari fall back to a download — single file
+  directly, a batch as a zip. Show a `check`-style report ("Lightroom Classic 13.1
+  in XMP + EXIF") before writing.
+- **Where things live:** the WASM entry point here (e.g. `cmd/tidy-exif-wasm`,
+  `make wasm`); the page in `../tidy-exif-web` (a new page beyond the design —
+  record it there as a deliberate deviation). The shared host needs
+  `AddType application/wasm .wasm` in `.htaccess` for `instantiateStreaming`.
+
+### Anonymous debug log — keep the privacy promise literally true
+
+- Endpoint: a tiny PHP script on iso3200.org appending one JSON line per event,
+  sent with `navigator.sendBeacon`.
+- **Log:** tool version, browser family, file-size bucket, which fields were found
+  and the Adobe values themselves, outcome/error.
+- **Never log:** filenames (often contain people's/clients' names), GPS, camera
+  serials, any other metadata, any image bytes.
+- **IP caveat:** even if the script drops it, the shared host's access log records
+  the IP of every beacon, and an IP is personal data under GDPR. The page needs a
+  short, honest note, plus a visible "send anonymous diagnostics" toggle (default
+  on/off still to decide).
+
+### Next step when scheduled
+
+Prototype: the WASM entry point + a bare drop page, to prove the header-only save
+on a real file before any design work.
 
 ---
 
