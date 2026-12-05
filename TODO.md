@@ -146,7 +146,7 @@ tag (0x0131), which the XMP-only cleaner left behind.
 - [x] Test on Windows 11 *(owner, 2026-12-05: works; uninstall flashed a ping console)*
 - [x] Fix the uninstall console flash (`CREATE_NO_WINDOW` without `DETACHED_PROCESS`)
 - [x] Setup file on real Windows 10 *(owner, 2026-12-05: works)*
-- [ ] Re-check on Windows 11: setup file installs and updates, no console on uninstall, new visual style
+- [x] Setup file on Windows 11 *(owner, 2026-12-05: works)*
 - [x] Icon → `.syso` (kmd-exif's `make_icon.go`; original shredded-picture pixel art)
 - [x] `wine-check.sh` (27 checks, installs through the setup file)
 - [x] Windows texts say "vendor metadata", not "Adobe"

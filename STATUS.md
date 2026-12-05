@@ -102,7 +102,7 @@ README (the owner's call, and winkit's release shape). Installed name is now
 CLI is `tidy-exif-cli.exe`. The `.syso` gained an RT_MANIFEST: asInvoker (so a
 "setup" name can never trigger elevation), Common Controls 6, per-monitor DPI.
 `wine-check.sh`: 27/27 under Wine 11, installing through the setup file.
-Owner, 2026-12-05: works on Windows 10; Windows 11 re-check next.
+Owner, 2026-12-05: works on Windows 10 and Windows 11.
 
 Same day: the smoke test became `./wine-check.sh` (24 checks, all pass under
 Wine 11); the Windows texts say "vendor metadata" (menu: "Remove vendor
