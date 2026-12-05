@@ -230,13 +230,20 @@ func RemoveSelf() error {
 	if _, err := os.Stat(dir); os.IsNotExist(err) {
 		return nil
 	}
-	// ping is the wait, not timeout: timeout needs a console, which a
-	// -H=windowsgui process doesn't have.
+	// ping is the wait (timeout reads the keyboard, which a hidden console
+	// can't offer).
+	//
+	// CREATE_NO_WINDOW alone, never with DETACHED_PROCESS: Windows ignores
+	// CREATE_NO_WINDOW when DETACHED_PROCESS is set, so cmd.exe then has no
+	// console and ping.exe, a console program, gets a new *visible* one — the
+	// "Pinging 127.0.0.1" window seen on Windows 11 (2026-12-05). With
+	// CREATE_NO_WINDOW cmd.exe gets a hidden console, which ping inherits.
+	// The process still outlives us: Release only drops our handle.
 	cmd := exec.Command("cmd.exe")
 	cmd.SysProcAttr = &syscall.SysProcAttr{
 		HideWindow:    true,
 		CmdLine:       `cmd.exe /c ping -n 5 127.0.0.1 >nul & rd /s /q "` + dir + `"`,
-		CreationFlags: windows.CREATE_NO_WINDOW | windows.DETACHED_PROCESS,
+		CreationFlags: windows.CREATE_NO_WINDOW,
 	}
 	if err := cmd.Start(); err != nil {
 		return fmt.Errorf("setup: schedule removal of %s: %w", dir, err)

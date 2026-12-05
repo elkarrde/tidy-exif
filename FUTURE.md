@@ -14,7 +14,8 @@ to a release.
 > Right-click clean asks once and keeps no `.bak`. Menu label "Remove vendor
 > metadata (tidy-exif)"; shredded-picture icon. Works on Windows 10, 15+ file
 > selections included (owner, 2026-12-05); `./wine-check.sh` covers the rest.
-> Still open from below: the shared "EXIF…" cascade and Windows 11.
+> Works on Windows 11 too (owner, 2026-12-05). Still open from below: the
+> shared "EXIF…" cascade.
 
 **Goal:** let Windows users run tidy-exif by right-clicking a JPEG (or a folder)
 in Explorer — the platform-native idiom — instead of using the CLI. Linux/macOS

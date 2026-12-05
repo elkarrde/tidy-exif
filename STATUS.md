@@ -83,7 +83,13 @@ simultaneous launches (4 files + 1 folder) → one confirmation, 4 of 6 files
 cleaned at unchanged length, ExifTool diff shows only the Adobe fields
 changed; "nothing to do" path; uninstall removes keys and the install dir.
 **Tested by the owner on Windows 10 (2026-12-05): works as expected,
-including selections of 15+ files.** Still untested: Windows 11.
+including selections of 15+ files.** On **Windows 11** (same day) install, use
+and uninstall work, but uninstall flashed a "Pinging 127.0.0.1" console: the
+self-delete step started cmd.exe with `CREATE_NO_WINDOW | DETACHED_PROCESS`, and
+Windows ignores the former with the latter, so ping got a visible console. Fixed
+(`CREATE_NO_WINDOW` only); needs a re-check on real Windows — Wine can't show
+console windows. The same bug is in contextexif and kmd-exif. The brief console
+of `install.bat` / `uninstall.bat` themselves is inherent to `.bat` files.
 
 Same day: the smoke test became `./wine-check.sh` (24 checks, all pass under
 Wine 11); the Windows texts say "vendor metadata" (menu: "Remove vendor
