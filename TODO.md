@@ -169,6 +169,15 @@ tag (0x0131), which the XMP-only cleaner left behind.
 
 ---
 
+## Next
+
+- [ ] CLI `check` counts replacement values as Adobe metadata: after `clean --config` with e.g.
+      `CreatorTool = "darkroom"`, `check` still lists the file. Give `check` `--config` and use
+      `tidy.NeedsClean(report, cfg.Replacements)` (as the right-click app does) for the count and the
+      per-file verdict; without `--config`, behaviour stays as now
+
+---
+
 ## Open decisions (resolved)
 
 - Extensions: `jpg,jpeg` only (no TIFF)
