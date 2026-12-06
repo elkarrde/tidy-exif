@@ -13,6 +13,10 @@
 
 ## Notes
 
+**Next (planned 2026-12-06, not started):** move the Windows code onto winkit
+(plan and the open dependency decision in TODO.md, "Move onto winkit"), and
+make the CLI `check` aware of replacement values.
+
 **v0.3.0 released (2026-12-06): settings for the right-click app.**
 `%APPDATA%\tidy-exif\tidy-exif.toml` (same format as `--config`), created on
 request from an inert template (`-settings`, Start menu → *tidy-exif

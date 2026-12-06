@@ -176,6 +176,42 @@ tag (0x0131), which the XMP-only cleaner left behind.
       `tidy.NeedsClean(report, cfg.Replacements)` (as the right-click app does) for the count and the
       per-file verdict; without `--config`, behaviour stays as now
 
+### Move onto winkit *(planned 2026-12-06, not started)*
+
+tidy-exif's `internal/{setup,shellmenu,winui}` were the source of winkit; moving
+back onto it is the first real use of winkit's generalised `App` / `Menu` code
+(unproven until an app ships on it). Users see no change; every name Windows
+already knows must stay identical, or an update over 0.3.0 leaves leftovers:
+ARP key + `DisplayName`, the verb and its label, the Start-menu folder and the
+three shortcut names, the Send To text, `%LOCALAPPDATA%\Programs\tidy-exif`,
+`%APPDATA%\tidy-exif\tidy-exif.toml`.
+
+Decide first — how tidy-exif (public) gets winkit (private, untagged):
+1. tag winkit `v0.1.0` and make it public *(recommended; MPL-2.0 anyway, lapis
+   plans the same)*;
+2. vendor it (`go mod vendor`): works with winkit private, but the copy is public;
+3. `replace => ../winkit`: a public clone no longer builds; interim only.
+
+Also: zip licence `LICENSE` → winkit `winzip`'s `LICENSE.txt` (CRLF)? And
+version: no user change, so 0.3.1, or fold into 0.4.0 with the CLI `check` fix.
+
+- [ ] winkit: tag `v0.1.0`; publish or vendor (per the decision)
+- [ ] Name diff before switching: dump today's names/values (verb, ARP values,
+      shortcuts, Send To) and winkit's from the `setup.App` / `shellmenu.Menu`
+      values; fix any difference first
+- [ ] Switch `cmd/tidy-exif-win` to winkit (`App` with `Shortcuts` for
+      *tidy-exif settings*, `LegacyExeNames` / `LegacySendTo` from
+      `internal/setup`); delete `internal/{setup,shellmenu,winui}`
+- [ ] `make_icon.go` → winkit `cmd/winres` (Makefile, release skill,
+      CLAUDE.md); new `.syso` shows the same version, description, manifest;
+      optionally `cmd/winzip` for `make dist`
+- [ ] gofmt, vet (host + Windows), tests; `wine-check.sh` 39/39 plus a new
+      check: install 0.3.0 → update → uninstall leaves only the settings file
+- [ ] Real Windows: update over 0.3.0, right-click, settings, uninstall
+- [ ] Docs: CLAUDE.md architecture, STATUS; winkit's STATUS: generalised code
+      proven in a shipped app
+- [ ] Release (`/release`)
+
 ---
 
 ## Open decisions (resolved)
